@@ -3,7 +3,7 @@ import {currentCollectionAmounts,closingCollectionSummary,closingCollectionRows}
 import {buildProductGroupSummary,productGroupCards} from "../assets/js/product-group-summary.js?v=601";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import{collection,doc,getFirestore,onSnapshot}from"https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import{collection,doc,getFirestore,onSnapshot,query,where}from"https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import{firebaseConfig}from"../assets/js/firebase-config.js";
 import{hasPanelAccess}from"../assets/js/admin-access.js";
 
@@ -20,8 +20,8 @@ Object.assign(el,{financeDetailDialog:$("financeDetailDialog"),financeDetailTitl
 Object.assign(el,{currentAccountReceivable:$("currentAccountReceivable"),currentAccountDebtAdded:$("currentAccountDebtAdded"),currentAccountCollected:$("currentAccountCollected"),currentAccountDebtorCount:$("currentAccountDebtorCount"),currentAccountSearch:$("currentAccountSearch"),currentAccountReportList:$("currentAccountReportList"),currentAccountReportEmpty:$("currentAccountReportEmpty"),exportCurrentAccountsPdf:$("exportCurrentAccountsPdf"),exportCurrentAccountsExcel:$("exportCurrentAccountsExcel"),currentAccountDetailDialog:$("currentAccountDetailDialog"),currentAccountDetailTitle:$("currentAccountDetailTitle"),currentAccountDetailPeriod:$("currentAccountDetailPeriod"),currentAccountDetailSummary:$("currentAccountDetailSummary"),currentAccountDetailCount:$("currentAccountDetailCount"),currentAccountDetailList:$("currentAccountDetailList"),currentAccountDetailEmpty:$("currentAccountDetailEmpty"),closeCurrentAccountDetail:$("closeCurrentAccountDetail"),closeCurrentAccountDetailBottom:$("closeCurrentAccountDetailBottom")});
 let sales=[],closings=[],cashMovements=[],stocks=[],stockMovements=[],internalConsumptions=[],personnel=[],personnelAttendance=[],personnelPayments=[],currentAccounts=[],currentAccountMovements=[],teaState={activeBrews:[],history:[]},catalog={categories:[],items:[]},period="today",category="all",activeReportTab="sales",range={start:today(),end:today()},currentBusinessDate=today(),currentBusinessDayStartedAtMs=0,report=emptyReport(),selectedClosing=null,selectedExpenseGroup=null,selectedExpenseCategory=null,expenseChartGroupId="",expenseChartCategoryId="",cashCategorySettings={},selectedFinanceDetail="",selectedCurrentAccountId="",selectedHourlyHour=null,loaded=0,toastTimer;
 
-el.periodButtons.onclick=e=>{const button=e.target.closest("[data-period]");if(!button)return;period=button.dataset.period;[...el.periodButtons.children].forEach(x=>x.classList.toggle("active",x===button));el.dateRange.hidden=period!=="custom";if(period!=="custom"){range=periodRange(period);render()}};
-el.applyRange.onclick=()=>{if(!el.startDate.value||!el.endDate.value)return show("Başlangıç ve bitiş tarihini seçin.");if(el.startDate.value>el.endDate.value)return show("Başlangıç tarihi bitişten sonra olamaz.");range={start:el.startDate.value,end:el.endDate.value};render()};
+el.periodButtons.onclick=e=>{const button=e.target.closest("[data-period]");if(!button)return;period=button.dataset.period;[...el.periodButtons.children].forEach(x=>x.classList.toggle("active",x===button));el.dateRange.hidden=period!=="custom";if(period!=="custom"){range=periodRange(period);subscribeRanged();render()}};
+el.applyRange.onclick=()=>{if(!el.startDate.value||!el.endDate.value)return show("Başlangıç ve bitiş tarihini seçin.");if(el.startDate.value>el.endDate.value)return show("Başlangıç tarihi bitişten sonra olamaz.");range={start:el.startDate.value,end:el.endDate.value};subscribeRanged();render()};
 el.categoryTabs.onclick=e=>{const button=e.target.closest("[data-category]");if(!button)return;category=button.dataset.category;renderProducts()};
 el.reportTabs.onclick=e=>{const button=e.target.closest("[data-report-tab]");if(button)setActiveReportTab(button.dataset.reportTab)};
 el.hourlyRows.onclick=e=>{const row=e.target.closest("[data-hour]");if(!row)return;selectedHourlyHour=Number(row.dataset.hour);renderHourlyAnalysis()};
@@ -54,21 +54,25 @@ updateClock();setInterval(updateClock,1000);el.startDate.value=range.start;el.en
 
 onAuthStateChanged(auth,async user=>{if(!user){location.replace("../yonetici-giris.html?next=raporlar/");return}if(!await hasPanelAccess(user,db,"reports")){location.replace("../yonetici-giris.html");return}subscribe()});
 function subscribe(){
-  onSnapshot(salesCol,s=>{sales=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(closingsCol,s=>{closings=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.businessDate||b.id).localeCompare(String(a.businessDate||a.id)));ready()},fail);
   onSnapshot(cashMovementsCol,s=>{cashMovements=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);onSnapshot(cashSettingsRef,s=>{cashCategorySettings=s.data()||{};ready()},fail);
   onSnapshot(menuRef,s=>{const d=s.data()||{};catalog={categories:Array.isArray(d.categories)?d.categories:[],items:Array.isArray(d.items)?d.items:[],productGroups:Array.isArray(d.productGroups)?d.productGroups:[]};ready()},fail);
   onSnapshot(teaStateRef,s=>{const d=s.data()||{};teaState={activeBrews:Array.isArray(d.activeBrews)?d.activeBrews:[],history:Array.isArray(d.history)?d.history:[]};ready()},fail);
   onSnapshot(stocksCol,s=>{stocks=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
-  onSnapshot(stockMovesCol,s=>{stockMovements=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(internalConsumptionsCol,s=>{internalConsumptions=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(personnelCol,s=>{personnel=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(personnelAttendanceCol,s=>{personnelAttendance=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(personnelPaymentsCol,s=>{personnelPayments=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
   onSnapshot(currentAccountsCol,s=>{currentAccounts=s.docs.map(d=>({id:d.id,...d.data(),balance:Math.max(0,num(d.data().balance)),active:d.data().active!==false}));ready()},fail);
   onSnapshot(currentAccountMovementsCol,s=>{currentAccountMovements=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
-  onSnapshot(settingsRef,s=>{const d=s.data()||{};currentBusinessDate=d.currentBusinessDate||today();currentBusinessDayStartedAtMs=Number(d.currentBusinessDayStartedAtMs)||0;if(period==="today"){range={start:currentBusinessDate,end:currentBusinessDate};el.startDate.value=range.start;el.endDate.value=range.end}ready()},fail);
+  onSnapshot(settingsRef,s=>{const d=s.data()||{};currentBusinessDate=d.currentBusinessDate||today();currentBusinessDayStartedAtMs=Number(d.currentBusinessDayStartedAtMs)||0;if(period==="today"){range={start:currentBusinessDate,end:currentBusinessDate};el.startDate.value=range.start;el.endDate.value=range.end;subscribeRanged()}ready()},fail);
+  subscribeRanged();
 }
+// Satışlar ve stok hareketleri yalnızca seçili tarih aralığı için dinlenir; aralık değişince yeniden kurulur.
+let rangedKey="",stopSales=()=>{},stopStockMoves=()=>{};
+function subscribeRanged(){const key=`${range.start}|${range.end}`;if(key===rangedKey)return;rangedKey=key;stopSales();stopStockMoves();sales=[];stockMovements=[];
+  stopSales=onSnapshot(query(salesCol,where("businessDate",">=",range.start),where("businessDate","<=",range.end)),s=>{sales=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail);
+  stopStockMoves=onSnapshot(query(stockMovesCol,where("operationDate",">=",range.start),where("operationDate","<=",range.end)),s=>{stockMovements=s.docs.map(d=>({id:d.id,...d.data()}));ready()},fail)}
 function ready(){loaded++;el.connection.innerHTML='<i class="fa-solid fa-circle-check"></i> Canlı veri';el.connection.classList.remove("error");render()}
 function fail(error){console.error(error);el.connection.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i> Bağlantı hatası';el.connection.classList.add("error");show("Rapor verileri alınamadı.")}
 function setActiveReportTab(tab){if(!["sales","hourly","expenses","stock","currentAccounts","suppliers","personnel","closings"].includes(tab))return;activeReportTab=tab;for(const button of el.reportTabs.querySelectorAll("[data-report-tab]")){const active=button.dataset.reportTab===tab;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active))}for(const panel of document.querySelectorAll("[data-report-panel]"))panel.hidden=panel.dataset.reportPanel!==tab}
