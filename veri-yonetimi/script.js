@@ -57,6 +57,7 @@ async function createLocalBackup(){
  finally{setBusy(false);}
 }
 async function continueBackup(jobId){let result;do{setProgress("Tam yedek hazırlanıyor…");result=await backupApi("continueBackup",{jobId});}while(!result.completed);return result;}
+async function blobHash(blob){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("");}
 async function downloadCloudBackup(name){
  const info=await backupApi("packageInfo",{name});
  if(!info.legacy){
@@ -82,11 +83,11 @@ async function readRestoreFile(){
   for(const part of parts){const entry=entries.get(part.key);if(!entry||entry.size!==part.bytes)throw Error("Yedek parçası eksik.");const blob=await entry.blob();if(await blobHash(blob)!==part.sha256)throw Error("Yedek parçası bozuk.");await uploadBytes(storageRef(storage,BACKUP_PREFIX+"uploads/"+uploadId+"/"+part.key),blob,{contentType:"application/octet-stream"});setProgress(`Yedek geçici olarak aktarılıyor: ${++count}/${parts.length}`);}
   await uploadBytes(storageRef(storage,BACKUP_PREFIX+"uploads/"+uploadId+"/manifest.json"),manifestBlob,{contentType:"application/json"});
   let imported;do{imported=await backupApi("finishUpload",{uploadId});setProgress(`Yedek doğrulanıyor: ${imported.cursor}/${imported.total} parça`);}while(!imported.completed);
-  await previewBackup(imported.name);
+  await previewCloudBackup(imported.name);
  }catch(error){$("restoreFileName").textContent="Yedek doğrulanamadı";toast(errorText(error));}
  finally{setBusy(false);}
 }
-async function previewBackup(name){
+async function previewCloudBackup(name){
  const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
  $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
  $("restoreButton").disabled=false;
@@ -133,9 +134,8 @@ function confirmAction({title,text,phrase,action}){$("confirmTitle").textContent
 function setBusy(value,message="İşlem sürüyor…"){busy=value;$("backupButton").disabled=value;$("restoreButton").disabled=value||!pendingRestore;$("resetButton").disabled=value;if(value){$("backupProgress").hidden=false;setProgress(message);}else $("backupProgress").hidden=true;}
 function setProgress(message){$("backupProgress").querySelector("span").textContent=message;}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},4000);}
-async function blobHash(blob){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("");}
 function formatDateTime(date){return new Intl.DateTimeFormat("tr-TR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Istanbul"}).format(date);}
 function fileSize(bytes){return bytes<1024*1024?`${Math.max(1,Math.round(bytes/1024))} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;}
-function readLocalText(file){if(typeof file.text==="function")return file.text();return new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||Error("Dosya okunamadı."));reader.readAsText(file,"utf-8")});}
+async function readLocalText(file){if(typeof file.text==="function")return await file.text();return await new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||Error("Dosya okunamadı."));reader.readAsText(file,"utf-8")});}
 function tick(){const n=new Date();$("currentTime").textContent=n.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});$("currentDate").textContent=n.toLocaleDateString("tr-TR");}
 function toast(message){clearTimeout(toastTimer);$("toast").textContent=message;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),4200);}
