@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/panel-header.css?v=6">
   <link rel="stylesheet" href="../assets/css/panel-scroll.css?v=2">
-  <link rel="stylesheet" href="style.css?v=572">
+  <link rel="stylesheet" href="style.css?v=683">
   <script type="module" src="../assets/js/connection-status.js?v=481"></script>
   <link rel="stylesheet" href="../assets/css/theme.css?v=548">
   <script src="../assets/js/theme.js?v=541"></script>
@@ -30,61 +30,36 @@
 
   <main class="page-shell">
     <section class="intro panel">
-      <div><p class="kicker">Güvenli veri merkezi</p><h2>Sistem Verilerini Koru ve Yönet</h2><p>Yedekler hem bu cihaza indirilir hem de sistemde saklanır. Yedekler kendiliğinden silinmez; eski yedekleri siz yönetirsiniz.</p></div>
+      <div><p class="kicker">Güvenli veri merkezi</p><h2>Sistem Verilerini Koru ve Yönet</h2><p>Tam yedek dosyasını bilgisayar, tablet veya telefon hafızanıza indirin. Geri yükleme seçtiğiniz dosyadaki verilerle mevcut işletme verilerini tamamen değiştirir.</p></div>
       <span id="connection" class="connection"><i class="fa-solid fa-circle-notch fa-spin"></i> Bağlanıyor</span>
     </section>
 
     <section class="panel backup-panel">
       <div class="section-heading"><div><p class="kicker">Tek dokunuşla</p><h2><i class="fa-solid fa-cloud-arrow-up"></i> Tam Yedek Al</h2></div><button id="backupButton" class="primary"><i class="fa-solid fa-shield-halved"></i> Şimdi Tam Yedek Al</button></div>
-      <p class="description">İşletme verileri, birikim kayıtları, taslaklar, işlem geçmişi, alt kayıtlar ve yüklenmiş site görselleri birlikte yedeklenir. Giriş şifreleri, yönetici PIN’i ve oturumlar pakete alınmaz. Bu yedek aynı Firebase projesine geri yüklenir; uygulama kaynak ZIP’i ve Firebase altyapı ayarları ayrı korunmalıdır.</p>
+      <p class="description">İşletme kayıtları, alt kayıtlar ve site görselleri tek bir ZIP dosyasına alınır. Dosya cihazınıza indirilir; indirme tamamlanınca geçici sunucu kopyası silinir. Ana yönetici hesabı, PIN ve ESP32 firmware dosyaları yedeğe dahil değildir.</p>
       <div id="backupProgress" class="progress" hidden><i></i><span>Yedek hazırlanıyor…</span></div>
     </section>
 
-    <section class="panel">
-      <div class="section-heading"><div><p class="kicker">Sistemde saklanan</p><h2><i class="fa-solid fa-clock-rotate-left"></i> Kayıtlı Yedekler</h2></div><span class="count" id="backupCount">0 Yedek</span></div>
-      <p id="backupEmpty" class="empty">Henüz sistem yedeği bulunmuyor.</p>
-      <div id="backupList" class="backup-list"></div>
-    </section>
+    
 
-    <section class="panel" id="backupJobPanel" hidden>
-      <div class="section-heading"><h2>Devam Eden İşlem</h2><button id="refreshBackupStatus" class="secondary">Durumu Yenile</button></div>
-      <p id="backupJobText" class="description" role="status"></p>
-      <p id="backupStatusChecked" class="description" aria-live="polite"></p>
-      <div class="backup-actions">
-        <button id="continueBackupRestore" class="primary" hidden>Geri Yüklemeye Devam Et</button>
-        <button id="rollbackBackupRestore" class="secondary" hidden>Kurtarma Yedeğine Dön</button>
-        <button id="releaseBackupLock" class="secondary" hidden>İşlem Kilidini Kontrol Et</button>
-      </div>
-    </section>
+    
 
-    <section class="panel danger-panel">
-      <div class="section-heading"><div><p class="kicker">Seçerek temizle</p><h2><i class="fa-solid fa-broom"></i> Deneme Verilerini Temizle</h2></div></div>
-      <p class="description">Sadece işaretlediğin bölümler temizlenir. Temizlemeden hemen önce otomatik tam yedek alınır.</p>
-      <div class="selection-grid" id="cleanupOptions">
-        <label><input type="checkbox" value="sales"><span><i class="fa-solid fa-receipt"></i><b>Satışlar ve Adisyonlar</b><small>Satış, ödeme ve açık Adisyon kayıtları</small></span></label>
-        <label><input type="checkbox" value="closings"><span><i class="fa-solid fa-calendar-check"></i><b>Gün Sonları ve Raporlar</b><small>Kapatılan iş günü arşivi</small></span></label>
-        <label><input type="checkbox" value="purchases"><span><i class="fa-solid fa-cart-shopping"></i><b>Alış Kayıtları</b><small>Stok girişleri ve alış hareketleri</small></span></label>
-        <label><input type="checkbox" value="stockMovements"><span><i class="fa-solid fa-arrow-right-arrow-left"></i><b>Stok Hareketleri</b><small>Giriş, çıkış ve düzeltme geçmişi</small></span></label>
-        <label><input type="checkbox" value="internalConsumptions"><span><i class="fa-solid fa-box-open"></i><b>Dahili Tüketimler</b><small>İşletme içi kullanılan ürün geçmişi</small></span></label>
-        <label><input type="checkbox" value="stockQuantities"><span><i class="fa-solid fa-boxes-stacked"></i><b>Stok Miktarları</b><small>Ürün kartları kalır, miktarlar sıfırlanır</small></span></label>
-        <label><input type="checkbox" value="stockItems"><span><i class="fa-solid fa-box-open"></i><b>Stok Ürün Kartları</b><small>Tüm kayıtlı stok ürünlerini siler</small></span></label>
-        <label><input type="checkbox" value="menu"><span><i class="fa-solid fa-utensils"></i><b>Menü ve Fiyatlar</b><small>Kategori, ürün ve fiyatları temizler</small></span></label>
-        <label><input type="checkbox" value="merchantActivity"><span><i class="fa-solid fa-mug-hot"></i><b>Esnaf Hareketleri</b><small>Sipariş, hareket ve bakiyeleri sıfırlar</small></span></label>
-        <label><input type="checkbox" value="merchantProfiles"><span><i class="fa-solid fa-store-slash"></i><b>Esnaf Müşteri Kartları</b><small>Profilleri siler; giriş kullanıcıları Firebase'de kalır</small></span></label>
-        <label><input type="checkbox" value="cashAccounts"><span><i class="fa-solid fa-vault"></i><b>Kasa ve Hesaplar</b><small>Gelir, gider, transfer ve hesap bakiyelerini sıfırlar; PIN korunur</small></span></label>
-        <label><input type="checkbox" value="currentAccounts"><span><i class="fa-solid fa-address-book"></i><b>Cari Hesaplar</b><small>Cari kartları ve bütün cari hareketlerini siler</small></span></label>
-        <label><input type="checkbox" value="tea"><span><i class="fa-solid fa-fire-burner"></i><b>Taze Dem Geçmişi</b><small>Aktif ve geçmiş Demlik kayıtları</small></span></label>
-        <label><input type="checkbox" value="businessDate"><span><i class="fa-solid fa-calendar-day"></i><b>İş Tarihini Bugüne Getir</b><small>Adisyon iş gününü gerçek tarihe döndürür</small></span></label>
-      </div>
-      <div class="cleanup-footer"><span id="selectionCount">Henüz seçim yapılmadı</span><button id="prepareCleanup" class="danger" disabled><i class="fa-solid fa-trash-can"></i> Seçilenleri Temizle</button></div>
+    
+
+    <section class="panel danger-panel" id="factoryResetPanel">
+      <div class="section-heading"><div><p class="kicker">Geri dönüşü olmayan işlem</p><h2><i class="fa-solid fa-triangle-exclamation"></i> Fabrika Sıfırlama</h2></div></div>
+      <p class="description">İşletmenin bütün verileri, tanımlamaları, finans ve stok geçmişi, faturaları, personel ve esnaf hesapları, bildirimler ve site görselleri silinir. Yalnızca ana yönetici hesabı, yönetici PIN’i ve ESP32 firmware dosyaları korunur.</p>
+      <div class="reset-warning"><i class="fa-solid fa-shield-halved"></i><span>Önce yerel tam yedek almanız önerilir. Sıfırlama için yönetici PIN’i, ikinci onay ve “SİSTEMİ SIFIRLA” yazılı doğrulaması gerekir.</span></div>
+      <button id="resetButton" class="danger"><i class="fa-solid fa-trash-can"></i> Sistemi Fabrika Ayarlarına Sıfırla</button>
+      <div id="resetProgress" class="progress" hidden><i></i><span>Sıfırlama hazırlanıyor…</span></div>
     </section>
 
     <section class="panel restore-panel">
       <div class="section-heading"><div><p class="kicker">Dosyadan kurtar</p><h2><i class="fa-solid fa-file-arrow-up"></i> Yedek Yükle</h2></div></div>
-      <p class="description">Daha önce indirilen Fatih Çay Evi ZIP yedeğini seç. Paketin tüm parçaları doğrulanmadan geri yükleme başlamaz. Önceki uyumlu JSON yedekleri de seçilebilir.</p>
+      <p class="description">Daha önce cihazınıza indirdiğiniz Fatih Çay Evi tam ZIP yedeğini seçin. Dosyanın bütünlüğü ve proje uyumluluğu kontrol edilmeden hiçbir kayıt değiştirilmez.</p>
       <label class="file-picker"><input id="restoreFile" type="file" accept=".zip,.json,application/zip,application/json"><i class="fa-solid fa-folder-open"></i><span><b>Yedek Dosyası Seç</b><small id="restoreFileName">ZIP veya JSON dosyası seçilmedi</small></span></label>
       <div id="restorePreview" class="restore-preview" hidden></div>
-      <p class="description">Tam geri yükleme mevcut işletme verilerini ve site görsellerini yedekteki duruma döndürür. Başlamadan önce diğer cihazlardaki işlemleri durdurun ve çevrimdışı kayıtları eşitleyin. Finans kayıtları karışmaması için birleştirme yapılmaz. Eski biçimdeki yedekler indirilebilir; bu sürümde otomatik tam geri yüklenmez.</p>
+      <p class="description">Geri yükleme mevcut işletme verilerini ve site görsellerini yedekteki durumla tamamen değiştirir; birleştirme yapılmaz. Diğer cihazlardaki işlemleri durdurun ve çevrimdışı kayıtları eşitleyin. Ana yönetici hesabı, yönetici PIN’i ve ESP32 firmware dosyaları korunur.</p>
       <button id="restoreButton" class="primary" disabled><i class="fa-solid fa-rotate-left"></i> Yedeği Geri Yükle</button>
     </section>
   </main>
@@ -118,7 +93,7 @@
       }
     });
   </script>
-  <script type="module" src="script.js?v=575"></script>
+  <script type="module" src="script.js?v=683"></script>
   
   <script type="module" src="../assets/js/system-ui.js?v=651"></script>
 </body>
