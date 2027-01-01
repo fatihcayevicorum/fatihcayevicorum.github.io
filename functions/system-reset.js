@@ -29,7 +29,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
   owner(request);
   const id=String(request.data?.jobId||"");
   if(!/^[a-f0-9-]{36}$/.test(id))fail("invalid-argument","Sıfırlama işlem kimliği geçersiz.");
-  await verifyPin(request.auth.uid,request.data?.pin);
+  await access(request);
   await assertLock(id);
   const ref=jobRef(id),snap=await ref.get();
   if(!snap.exists||snap.data()?.operation!=="reset")fail("not-found","Sıfırlama işlemi bulunamadı.");
