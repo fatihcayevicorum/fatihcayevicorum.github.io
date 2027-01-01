@@ -116,10 +116,10 @@ async function runSystemReset(){
  if(busy)return;setBusy(true,"Fabrika sıfırlama başlatılıyor…");$("resetProgress").hidden=false;
  try{
   let jobId=pendingResetJobId;
-  if(!jobId){const start=await httpsCallable(functions,"startSystemReset",{timeout:60000})({confirmation:"SİSTEMİ SIFIRLA"});jobId=start.data.jobId;pendingResetJobId=jobId;}
+  if(!jobId){await settleLocalWrites();const start=await httpsCallable(functions,"startSystemReset",{timeout:60000})({confirmation:"SİSTEMİ SIFIRLA"});jobId=start.data.jobId;pendingResetJobId=jobId;}
   let result;do{result=(await httpsCallable(functions,"continueSystemReset",{timeout:120000})({jobId})).data;setProgress(`Sıfırlama sürüyor… ${result.deletedDocuments||0} veri kaydı temizlendi.`);}while(!result.completed);
   pendingResetJobId="";toast("Fabrika sıfırlama tamamlandı. Ana yönetici hesabı korundu.");setTimeout(()=>location.replace("../yonetici-giris.html"),1500);
- }catch(error){console.error(error);toast("Sıfırlama tamamlanmadı. İşlem kilitli ve devam ettirilebilir: "+errorText(error));$("resetButton").textContent="Sıfırlamaya Devam Et";}
+ }catch(error){console.error(error);await checkResetStatus();toast("Sıfırlama tamamlanmadı. İşlem kilitli ve devam ettirilebilir: "+errorText(error));$("resetButton").textContent="Sıfırlamaya Devam Et";}
  finally{setBusy(false);}
 }
 async function checkResetStatus(){
