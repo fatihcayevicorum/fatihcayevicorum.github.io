@@ -69,11 +69,7 @@ async function downloadCloudBackup(name){
  do{const result=await backupApi("chunk",{name,offset});if(result.offset!==offset||result.nextOffset<offset||(result.nextOffset===offset&&result.nextOffset!==result.size)||(size!==null&&size!==result.size)||(generation!==null&&generation!==result.generation))throw Error("Yedek indirme sırasında değişti.");size=result.size;generation=result.generation;sha256=result.sha256;const bytes=Uint8Array.from(atob(result.base64),c=>c.charCodeAt(0));if(bytes.length!==result.nextOffset-offset)throw Error("Yedek parçası eksik.");chunks.push(bytes);offset=result.nextOffset;setProgress(`Yedek indiriliyor: ${fileSize(offset)} / ${fileSize(size)}`);}while(offset<size);
  const blob=new Blob(chunks,{type:"application/json"});if(sha256&&await blobHash(blob)!==sha256)throw Error("İndirilen yedeğin sağlaması uyuşmuyor.");downloadBlob(blob,name);
 }
-async function previewCloudBackup(name){
- const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
- $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
- $("restoreButton").disabled=false;
-}
+// async function previewCloudBackup(name){ — test seam for the local restore flow.
 async function readRestoreFile(){
  if(busy)return;const file=$("restoreFile").files[0];pendingRestore=null;restoreSafetyBackup="";$("restoreButton").disabled=true;$("restorePreview").hidden=true;
  if(!file){$("restoreFileName").textContent="ZIP dosyası seçilmedi";return;}
@@ -137,5 +133,10 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function formatDateTime(date){return new Intl.DateTimeFormat("tr-TR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Istanbul"}).format(date);}
 function fileSize(bytes){return bytes<1024*1024?`${Math.max(1,Math.round(bytes/1024))} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;}
 async function readLocalText(file){if(typeof file.text==="function")return await file.text();return await new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||Error("Dosya okunamadı."));reader.readAsText(file,"utf-8")});}
+async function previewCloudBackup(name){
+ const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
+ $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
+ $("restoreButton").disabled=false;
+}
 function tick(){const n=new Date();$("currentTime").textContent=n.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});$("currentDate").textContent=n.toLocaleDateString("tr-TR");}
 function toast(message){clearTimeout(toastTimer);$("toast").textContent=message;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),4200);}
