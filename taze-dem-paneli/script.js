@@ -385,7 +385,7 @@ async function finishBrew(brewId) {
             if (brewIndex < 0) throw new Error("brew-not-found");
             finishedNumber = brewIndex + 1;
             const [finishedBrew] = state.activeBrews.splice(brewIndex, 1);
-            const archivedBrew = { ...finishedBrew, finishedAtMs: Date.now() };
+            const archivedBrew = { ...finishedBrew, businessDate: getBrewBusinessDate(finishedBrew), finishedAtMs: Date.now() };
             state.history.unshift(archivedBrew);
             state.history = state.history.slice(0, 200);
             queueTeaState(state, "tea-finish", brewId, archivedBrew);
@@ -404,7 +404,7 @@ async function finishBrew(brewId) {
 
             finishedNumber = brewIndex + 1;
             const [finishedBrew] = state.activeBrews.splice(brewIndex, 1);
-            const archivedBrew = { ...finishedBrew, finishedAtMs: Date.now() };
+            const archivedBrew = { ...finishedBrew, businessDate: getBrewBusinessDate(finishedBrew), finishedAtMs: Date.now() };
             state.history.unshift(archivedBrew);
             state.history = state.history.slice(0, 200);
             transaction.set(doc(teaBrewsCollection, archivedBrew.id), { ...archivedBrew, archiveVersion: 1 });
