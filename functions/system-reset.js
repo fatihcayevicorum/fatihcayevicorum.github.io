@@ -1,7 +1,7 @@
 "use strict";
 const crypto=require("node:crypto");
 
-function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,verifyPin,lock,unlock,assertLock,writeJob,now=()=>Date.now()}){
+function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock,assertLock,writeJob,now=()=>Date.now()}){
  const fail=(code,message)=>{throw new HttpsError(code,message)};
  const jobRef=id=>db.doc("adminBackupJobs/"+id);
  const control=db.doc("adminBackupControl/state");
@@ -15,7 +15,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,verifyPin,lock,unl
  async function start(request){
   owner(request);
   if(request.data?.confirmation!=="SİSTEMİ SIFIRLA")fail("invalid-argument","Sıfırlama onayı eksik.");
-  await verifyPin(request.auth.uid,request.data?.pin);
+  await access(request);
   const id=crypto.randomUUID();
   await lock("reset",id);
   try{
