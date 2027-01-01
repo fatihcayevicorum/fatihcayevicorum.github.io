@@ -22,8 +22,8 @@ function setup(){
  const writeJob=async(r,value)=>{data.set(r.path,{...(data.get(r.path)||{}),...value});};
  const access=async request=>{if(request.auth?.uid!=='owner')throw new HttpsError('permission-denied','owner only');};
  const api=buildSystemReset({db,auth,bucket,ownerUid:'owner',HttpsError,access,lock,unlock,assertLock,writeJob,now:()=>1700000000000});
- const call=(name,request={})=>api[name]({auth:{uid:'owner'},data:request});
+ const call=(name,request={},uid='owner')=>api[name]({auth:uid?{uid}:null,data:request});
  return{data,users,files,call};
 }
-test('factory reset requires the primary owner and the exact typed confirmation',async()=>{const f=setup();await assert.rejects(f.call('start',{confirmation:'SİSTEMİ SIFIRLA'},{uid:'staff-1'}));await assert.rejects(f.call('start',{confirmation:'SIFIRLA'}),{code:'invalid-argument'});assert.equal(f.data.get('adminSales/sale-1').amount,10);});
+test('factory reset requires the primary owner and the exact typed confirmation',async()=>{const f=setup();await assert.rejects(f.call('start',{confirmation:'SİSTEMİ SIFIRLA'},'staff-1'));await assert.rejects(f.call('start',{confirmation:'SIFIRLA'}),{code:'invalid-argument'});assert.equal(f.data.get('adminSales/sale-1').amount,10);});
 test('factory reset deletes business data and every non-owner account while preserving owner and PIN',async()=>{const f=setup(),started=await f.call('start',{confirmation:'SİSTEMİ SIFIRLA'});let result;for(let i=0;i<30;i++){result=await f.call('resume',{jobId:started.jobId});if(result.completed)break;}assert.equal(result.completed,true);assert.deepEqual([...f.data.keys()].sort(),['adminSecurity/sensitiveAccess','staffUsers/owner']);assert.deepEqual([...f.users.keys()],['owner']);assert.deepEqual([...f.files.keys()],['boiler-firmware/releases/1.0.0.bin']);assert.equal(result.ownerPreserved,true);});
