@@ -69,6 +69,11 @@ async function downloadCloudBackup(name){
  do{const result=await backupApi("chunk",{name,offset});if(result.offset!==offset||result.nextOffset<offset||(result.nextOffset===offset&&result.nextOffset!==result.size)||(size!==null&&size!==result.size)||(generation!==null&&generation!==result.generation))throw Error("Yedek indirme sırasında değişti.");size=result.size;generation=result.generation;sha256=result.sha256;const bytes=Uint8Array.from(atob(result.base64),c=>c.charCodeAt(0));if(bytes.length!==result.nextOffset-offset)throw Error("Yedek parçası eksik.");chunks.push(bytes);offset=result.nextOffset;setProgress(`Yedek indiriliyor: ${fileSize(offset)} / ${fileSize(size)}`);}while(offset<size);
  const blob=new Blob(chunks,{type:"application/json"});if(sha256&&await blobHash(blob)!==sha256)throw Error("İndirilen yedeğin sağlaması uyuşmuyor.");downloadBlob(blob,name);
 }
+async function previewCloudBackup(name){
+ const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
+ $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
+ $("restoreButton").disabled=false;
+}
 async function readRestoreFile(){
  if(busy)return;const file=$("restoreFile").files[0];pendingRestore=null;restoreSafetyBackup="";$("restoreButton").disabled=true;$("restorePreview").hidden=true;
  if(!file){$("restoreFileName").textContent="ZIP dosyası seçilmedi";return;}
@@ -86,11 +91,6 @@ async function readRestoreFile(){
   await previewCloudBackup(imported.name);
  }catch(error){$("restoreFileName").textContent="Yedek doğrulanamadı";toast(errorText(error));}
  finally{setBusy(false);}
-}
-async function previewCloudBackup(name){
- const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
- $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
- $("restoreButton").disabled=false;
 }
 function prepareRestore(){
  if(!pendingRestore||busy)return;
