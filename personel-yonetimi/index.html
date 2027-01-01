@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/panel-header.css?v=8">
   <link rel="stylesheet" href="../assets/css/panel-scroll.css?v=2">
-  <link rel="stylesheet" href="style.css?v=560">
+  <link rel="stylesheet" href="style.css?v=680">
   <script type="module" src="../assets/js/connection-status.js?v=481"></script>
   <link rel="stylesheet" href="../assets/css/theme.css?v=560">
   <script src="../assets/js/theme.js?v=560"></script>
@@ -61,7 +61,7 @@
       <article class="remaining"><i class="fa-solid fa-scale-balanced"></i><span>Kalan / Alacak</span><strong id="remainingTotal">₺0</strong></article>
     </section>
 
-    <div class="cash-note"><i class="fa-solid fa-circle-info"></i><span>Ödemeler kendi tarihinde listelenir; normal ödemeler önce en eski açık hak edişi kapatır. Kalan / Alacak, seçili ayın henüz ödenmemiş tutarıdır. Eksi tutar kalan avanstır.</span></div>
+    <div class="cash-note"><i class="fa-solid fa-circle-info"></i><span>Ödemeler kendi tarihinde listelenir; normal ödemeler önce en eski açık hak edişi kapatır. Toplam Alacak, önceki aylardan kalan ile seçili ayın ödenmemiş tutarının toplamıdır. Eksi tutar kalan avanstır.</span></div>
 
     <section class="panel personnel-panel">
       <div class="section-heading">
@@ -91,10 +91,12 @@
         <article><span>Çalışılan Gün</span><strong id="detailWorkedDays">0 Gün</strong></article>
         <article><span>Hak Edilen</span><strong id="detailEarned">₺0</strong></article>
         <article><span>Ayda Ödenen</span><strong id="detailPaid">₺0</strong></article>
-        <article class="remaining"><span>Kalan / Alacak</span><strong id="detailRemaining">₺0</strong></article>
+        <article><span>Bu Ay Kalan</span><strong id="detailRemaining">₺0</strong></article>
+        <article><span>Önceki Aylardan Kalan</span><strong id="detailCarried">₺0</strong></article>
+        <article class="remaining"><span>Toplam Alacak</span><strong id="detailTotal">₺0</strong></article>
       </div>
 
-      <div class="cash-note"><i class="fa-solid fa-circle-info"></i><span>Ödemeler kendi tarihinde listelenir; normal ödemeler önce en eski açık hak edişi kapatır. Kalan / Alacak, seçili ayın henüz ödenmemiş tutarıdır. Eksi tutar kalan avanstır.</span></div>
+      <div class="cash-note"><i class="fa-solid fa-circle-info"></i><span>Ödemeler kendi tarihinde listelenir; normal ödemeler önce en eski açık hak edişi kapatır. Toplam Alacak, önceki aylardan kalan ile seçili ayın ödenmemiş tutarının toplamıdır. Eksi tutar kalan avanstır.</span></div>
 
       <div class="detail-layout">
         <section class="attendance-card">
@@ -210,7 +212,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="script.js?v=610"></script>
+<script type="module" src="script.js?v=680"></script>
   <script type="module" src="../assets/js/system-ui.js?v=651"></script>
 </body>
 </html>

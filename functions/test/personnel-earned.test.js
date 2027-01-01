@@ -51,3 +51,11 @@ test('calendar overpayment is retained as credit and input order cannot change a
  assert.equal(ledger(work,paid,'2026-09').remaining,500);
  assert.equal(ledger([...work].reverse(),paid,'2026-09').remaining,500);
 });
+test('earlier unpaid months and advances carry into the total of the selected month',()=>{
+ const work=[earned('2026-11-30',4000),earned('2026-12-31',3000),earned('2027-01-01',1000)];
+ const jan=ledger(work,[payment('2027-01-01',1500)],'2027-01');
+ assert.equal(jan.carried,5500);assert.equal(jan.remaining,1000);assert.equal(jan.total,6500);
+ const first=ledger(work,[],'2026-11');assert.equal(first.carried,0);assert.equal(first.total,4000);
+ const advance=ledger([earned('2027-01-01',1000)],[payment('2026-12-15',2500)],'2027-01');
+ assert.equal(advance.total,-1500);
+});

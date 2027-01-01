@@ -81,3 +81,6 @@ html:root[data-effective-theme="dark"] .personnel-page :is(.calendar-day.absent,
 html:root[data-effective-theme="dark"] .personnel-page .wage-action-options button.bank{background:#1a3445!important;color:#bce1fb!important;border-color:#4e88ad!important}
 html:root .personnel-page .cash-note{background:var(--theme-surface-2);color:var(--theme-text)}
 html:root .personnel-page .empty{background:var(--theme-surface-2)!important;color:var(--theme-muted)!important}
+
+.person-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){.person-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.person-summary article:last-child{grid-column:auto}}

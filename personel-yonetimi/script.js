@@ -66,7 +66,7 @@ function personnelCard(person){
 function renderDetail(){
   const person=selectedPerson(),panel=$("detailPanel");panel.hidden=!person;if(!person)return;
   const data=personMonth(person.id),linked=linkedUser(person);$("detailName").textContent=person.displayName||"Personel";$("detailRole").textContent=`${person.roleTitle||"Çalışan"}${person.phone?` • ${formatPhone(person.phone)}`:""}${person.active===false?" • Pasif":""} • ${linked?"Kullanıcı bağlı":"Kullanıcı bağlı değil"}`;
-  $("detailWorkedDays").textContent=`${data.workedDays} Gün`;$("detailEarned").textContent=money(data.earned);$("detailPaid").textContent=money(data.paid);$("detailRemaining").textContent=money(data.remaining);
+  $("detailWorkedDays").textContent=`${data.workedDays} Gün`;$("detailEarned").textContent=money(data.earned);$("detailPaid").textContent=money(data.paid);$("detailRemaining").textContent=money(data.remaining);$("detailCarried").textContent=money(data.carried);$("detailTotal").textContent=money(data.total);
   $("newPaymentButton").disabled=person.active===false;$("newPaymentButton").title=person.active===false?"Pasif personele yeni ödeme eklenemez.":"";
   $("personnelPermissionsButton").disabled=!linked;$("personnelPermissionsButton").title=linked?"Personel kullanıcısının panel yetkilerini yönet":"Önce personele bir kullanıcı hesabı bağlayın";
   renderCalendar(person);renderPayments(person);
@@ -100,8 +100,10 @@ function personMonth(id){
   }
   // A genuine advance is retained, including across months with no attendance.
   if(available&&lastPaymentMonth)monthRow(lastPaymentMonth).settled+=available;
-  const entry=monthRow(selectedMonth);
-  return{workedDays:entry.workedDays,earned:entry.earned/100,paid:entry.paid/100,remaining:(entry.earned-entry.settled)/100}
+  const entry=monthRow(selectedMonth),remaining=entry.earned-entry.settled;
+  // R680: Unpaid balance (or advance) of the months before the selected one.
+  let carried=0;for(const [month,row] of months)if(month<selectedMonth)carried+=row.earned-row.settled;
+  return{workedDays:entry.workedDays,earned:entry.earned/100,paid:entry.paid/100,remaining:remaining/100,carried:carried/100,total:(carried+remaining)/100}
 }
 function renderCalendar(person){
   const [year,month]=selectedMonth.split("-").map(Number),days=new Date(Date.UTC(year,month,0)).getUTCDate(),first=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7,rows=new Map(attendance.filter(x=>x.personnelId===person.id&&String(x.businessDate||"").startsWith(selectedMonth)).map(x=>[x.businessDate,x]));
