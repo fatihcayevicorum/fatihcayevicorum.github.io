@@ -127,12 +127,12 @@ async function checkResetStatus(){
  catch(error){console.warn("Sıfırlama durumu okunamadı",error);}
 }
 function confirmAction({title,text,phrase,action}){$("confirmTitle").textContent=title;$("confirmText").textContent=text;$("confirmInstruction").textContent=`Devam etmek için “${phrase}” yaz:`;$("confirmInput").value="";$("confirmAction").dataset.phrase=phrase.toLocaleUpperCase("tr-TR");$("confirmAction").disabled=true;pendingAction=action;$("confirmDialog").showModal();$("confirmInput").focus();}
-function setBusy(value,message="İşlem sürüyor…"){busy=value;$("backupButton").disabled=value;$("restoreButton").disabled=value||!pendingRestore;$("resetButton").disabled=value;if(value){$("backupProgress").hidden=false;setProgress(message);}else $("backupProgress").hidden=true;}
-function setProgress(message){$("backupProgress").querySelector("span").textContent=message;}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},4000);}
 function formatDateTime(date){return new Intl.DateTimeFormat("tr-TR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Istanbul"}).format(date);}
 function fileSize(bytes){return bytes<1024*1024?`${Math.max(1,Math.round(bytes/1024))} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;}
 async function readLocalText(file){if(typeof file.text==="function")return await file.text();return await new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||Error("Dosya okunamadı."));reader.readAsText(file,"utf-8")});}
+function setBusy(value,message="İşlem sürüyor…"){busy=value;$("backupButton").disabled=value;$("restoreButton").disabled=value||!pendingRestore;$("resetButton").disabled=value;if(value){$("backupProgress").hidden=false;setProgress(message);}else $("backupProgress").hidden=true;}
+function setProgress(message){$("backupProgress").querySelector("span").textContent=message;}
 async function previewCloudBackup(name){
  const summary=await backupApi("inspect",{name});pendingRestore={name,checksum:summary.checksum};$("restoreFileName").textContent=name;$("restorePreview").hidden=false;
  $("restorePreview").textContent=`Dosya doğrulandı • ${formatDateTime(new Date(summary.createdAt))} • ${summary.totalRecords} kayıt • ${summary.totalAssets} görsel • ${summary.collections.length} koleksiyon`;
