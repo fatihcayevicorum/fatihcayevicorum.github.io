@@ -8,6 +8,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
  const protectedPaths=id=>new Set([
   "staffUsers/"+ownerUid,
   "adminSecurity/sensitiveAccess",
+  "adminSavingsSessions/"+ownerUid,
   "adminBackupControl/state",
   "adminBackupJobs/"+id
  ]);
@@ -19,7 +20,8 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
   const id=crypto.randomUUID();
   await lock("reset",id);
   try{
-   await writeJob(jobRef(id),{operation:"reset",status:"running",stage:"firestore",rootIndex:0,deletedDocuments:0,startedAtMs:now(),heartbeatAtMs:now(),error:""});
+   const rootNames=(await db.listCollections()).map(item=>item.id).sort();
+   await writeJob(jobRef(id),{operation:"reset",status:"running",stage:"firestore",rootNames,rootIndex:0,deletedDocuments:0,startedAtMs:now(),heartbeatAtMs:now(),error:""});
    return{jobId:id,completed:false};
   }catch(error){await unlock(id).catch(()=>{});throw error}
  }
@@ -33,13 +35,12 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
   if(!snap.exists||snap.data()?.operation!=="reset")fail("not-found","Sıfırlama işlemi bulunamadı.");
   const job=snap.data(),deadline=now()+30000;
   try{
-   let stage=job.stage||"firestore",rootIndex=Number(job.rootIndex)||0,deletedDocuments=Number(job.deletedDocuments)||0;
+   let stage=job.stage||"firestore",rootIndex=Number(job.rootIndex)||0,deletedDocuments=Number(job.deletedDocuments)||0;const rootNames=Array.isArray(job.rootNames)?job.rootNames:[];
    while(now()<deadline){
     await assertLock(id);
     if(stage==="firestore"){
-     const roots=await db.listCollections();
-     if(rootIndex>=roots.length){stage="auth";await writeJob(ref,{stage,rootIndex,heartbeatAtMs:now()});continue}
-     const root=roots[rootIndex],keep=protectedPaths(id),refs=await root.listDocuments();
+     if(rootIndex>=rootNames.length){stage="auth";await writeJob(ref,{stage,rootIndex,heartbeatAtMs:now()});continue}
+     const root=db.collection(rootNames[rootIndex]),keep=protectedPaths(id),refs=await root.listDocuments();
      const target=refs.find(item=>!keep.has(item.path));
      if(target){await db.recursiveDelete(target);deletedDocuments++;await writeJob(ref,{stage,rootIndex,deletedDocuments,heartbeatAtMs:now()});continue}
      rootIndex++;await writeJob(ref,{stage,rootIndex,deletedDocuments,heartbeatAtMs:now()});
@@ -56,6 +57,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
      else await writeJob(ref,{stage,deletedFiles:(Number(job.deletedFiles)||0)+Math.min(100,removable.length),heartbeatAtMs:now()});
     }else if(stage==="finish"){
      await unlock(id);
+     await db.doc("adminSavingsSessions/"+ownerUid).delete().catch(()=>{});
      await control.delete().catch(()=>{});
      await ref.delete().catch(()=>{});
      return{completed:true,jobId:id,deletedDocuments,ownerPreserved:true};
