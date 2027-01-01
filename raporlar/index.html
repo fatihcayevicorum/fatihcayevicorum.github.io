@@ -65,6 +65,7 @@
       <button class="active" type="button" role="tab" aria-selected="true" data-report-tab="sales"><i class="fa-solid fa-chart-line"></i><span>Satışlar</span><small>Ürün ve ödeme dağılımı</small></button>
       <button type="button" role="tab" aria-selected="false" data-report-tab="hourly"><i class="fa-solid fa-clock"></i><span>Saatlik Analiz</span><small>Yoğun saatler ve ürünler</small></button>
       <button type="button" role="tab" aria-selected="false" data-report-tab="expenses"><i class="fa-solid fa-receipt"></i><span>Giderler</span><small>Kategori ve ödeme türü</small></button>
+      <button type="button" role="tab" aria-selected="false" data-report-tab="tea"><i class="fa-solid fa-mug-hot"></i><span>Taze Dem</span><small>Demlik ve çay verimliliği</small></button>
       <button type="button" role="tab" aria-selected="false" data-report-tab="stock"><i class="fa-solid fa-boxes-stacked"></i><span>Stok Raporu</span><small>Alım, satış ve tüketim</small></button>
       <button type="button" role="tab" aria-selected="false" data-report-tab="currentAccounts"><i class="fa-solid fa-address-book"></i><span>Cari Hesaplar</span><small>Borç ve tahsilat detayları</small></button>
       <button id="supplierReportTab" hidden type="button" role="tab" aria-selected="false" data-report-tab="suppliers"><i class="fa-solid fa-file-invoice"></i><span>Tedarikçi Borçları</span><small>Fatura Ve Ödeme Takibi</small></button>
@@ -174,6 +175,32 @@
         <div class="personnel-report-head"><span>Personel</span><span>Çalışılan Gün</span><span>Hak Edilen</span><span>Ödenen</span><span>Kalan / Alacak</span></div>
         <div id="personnelReportList" class="personnel-report-list"></div>
         <p id="personnelReportEmpty" class="empty">Seçilen dönemde personel çalışma veya ödeme kaydı bulunmuyor.</p>
+      </section>
+    </section>
+
+    <section id="reportPanelTea" class="report-tab-panel" data-report-panel="tea" hidden>
+      <section class="panel tea-report-panel">
+        <div class="section-heading"><div><p class="kicker">Seçilen dönem</p><h2>Taze Dem Raporu</h2></div><span class="tea-report-period" id="teaReportPeriod">—</span></div>
+        <div class="tea-report-summary">
+          <article class="tea-report-card tea-report-primary"><i class="fa-solid fa-mug-hot"></i><span>Tamamlanan Demlik</span><strong id="teaBrewCount">0</strong></article>
+          <article class="tea-report-card"><i class="fa-solid fa-stopwatch"></i><span>Ortalama Kullanım Süresi</span><strong id="teaAverageDuration">—</strong></article>
+          <article class="tea-report-card"><i class="fa-solid fa-glass-water"></i><span>Toplam Çay</span><strong id="teaCupCount">0</strong></article>
+          <article class="tea-report-card"><i class="fa-solid fa-chart-simple"></i><span>Demlik Başına</span><strong id="teaCupsPerBrew">—</strong></article>
+        </div>
+        <div class="tea-report-breakdown">
+          <div class="tea-report-breakdown-head"><div><p class="kicker">Çay dağılımı</p><h3>Satış ve Tüketim</h3></div><strong id="teaBreakdownTotal">0 bardak</strong></div>
+          <div class="tea-report-breakdown-grid">
+            <article><span>Ücretli Çay Satışı</span><strong id="teaPaidCount">0</strong></article>
+            <article><span>İkram Çay</span><strong id="teaGiftCount">0</strong></article>
+            <article><span>Esnaf Çayı</span><strong id="teaMerchantCount">0</strong></article>
+          </div>
+        </div>
+        <div class="tea-report-days">
+          <div class="tea-report-breakdown-head"><div><p class="kicker">Günlük dağılım</p><h3>Demlenen Demlikler</h3></div><small>Seçilen dönem</small></div>
+          <div id="teaDailyList" class="tea-daily-list"></div>
+          <p id="teaDailyEmpty" class="empty">Seçilen dönemde tamamlanan demlik bulunmuyor.</p>
+        </div>
+        <p class="tea-report-note" id="teaReportNote">Demlik sayısı, tamamlanan demlemelerden hesaplanır. Ortalama kullanım süresi başlangıç ve bitiş zamanları bulunan kayıtlar üzerinden hesaplanır.</p>
       </section>
     </section>
 
