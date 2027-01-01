@@ -25,6 +25,7 @@ const adminStateReference = doc(database, "adminTea", "state");
 const publicStatusReference = doc(database, "publicTea", "status");
 const posSettingsReference = doc(database, "adminAppSettings", "pos");
 const offlineOperationsCollection = collection(database, "adminOfflineOperations");
+const teaBrewsCollection = collection(database, "adminTeaBrews");
 const OFFLINE_DEVICE_KEY = "fatih-pos-offline-device-id";
 const offlineDeviceId = getOfflineDeviceId();
 
@@ -174,12 +175,13 @@ function publicTeaPayload(state) {
     };
 }
 
-function queueTeaState(state, operationType, brewId = "") {
+function queueTeaState(state, operationType, brewId = "", archivedBrew = null) {
     const normalized = normalizeState(state);
     const operationId = createId();
     const batch = writeBatch(database);
     batch.set(adminStateReference, { ...normalized, updatedAt: serverTimestamp() });
     batch.set(publicStatusReference, publicTeaPayload(normalized));
+    if (archivedBrew?.id) batch.set(doc(teaBrewsCollection, archivedBrew.id), { ...archivedBrew, archiveVersion: 1 });
     batch.set(doc(offlineOperationsCollection, operationId), {
         operationType,
         deviceId: offlineDeviceId,
@@ -383,9 +385,10 @@ async function finishBrew(brewId) {
             if (brewIndex < 0) throw new Error("brew-not-found");
             finishedNumber = brewIndex + 1;
             const [finishedBrew] = state.activeBrews.splice(brewIndex, 1);
-            state.history.unshift({ ...finishedBrew, finishedAtMs: Date.now() });
+            const archivedBrew = { ...finishedBrew, finishedAtMs: Date.now() };
+            state.history.unshift(archivedBrew);
             state.history = state.history.slice(0, 200);
-            queueTeaState(state, "tea-finish", brewId);
+            queueTeaState(state, "tea-finish", brewId, archivedBrew);
             pendingFinishId = null;
             if (elements.finishDialog.open) elements.finishDialog.close();
             showToast(`Demlik ${finishedNumber} cihazda bitirildi; bağlantı gelince aktarılacak.`);
@@ -401,11 +404,10 @@ async function finishBrew(brewId) {
 
             finishedNumber = brewIndex + 1;
             const [finishedBrew] = state.activeBrews.splice(brewIndex, 1);
-            state.history.unshift({
-                ...finishedBrew,
-                finishedAtMs: Date.now()
-            });
+            const archivedBrew = { ...finishedBrew, finishedAtMs: Date.now() };
+            state.history.unshift(archivedBrew);
             state.history = state.history.slice(0, 200);
+            transaction.set(doc(teaBrewsCollection, archivedBrew.id), { ...archivedBrew, archiveVersion: 1 });
 
             transaction.set(adminStateReference, {
                 ...state,
