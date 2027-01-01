@@ -164,6 +164,17 @@ service cloud.firestore {
       allow read: if hasAnyPanel(['tea', 'pos']);
       allow write: if backupWritable() && (hasAnyPanel(['tea', 'pos']));
     }
+    match /adminTeaBrews/{brewId} {
+      allow read: if hasAnyPanel(['tea', 'pos', 'reports']);
+      allow create: if backupWritable() && (hasAnyPanel(['tea', 'pos'])
+        && request.resource.data.id == brewId
+        && request.resource.data.startedAtMs is number
+        && request.resource.data.finishedAtMs is number
+        && request.resource.data.businessDate is string);
+      allow update: if backupWritable() && (hasAnyPanel(['tea', 'pos'])
+        && request.resource.data == resource.data);
+      allow delete: if backupWritable() && (hasAnyPanel(['tea', 'pos']));
+    }
     match /adminProductPriceHistory/{recordId} {
       allow read: if hasPanel('menu') || isOwner();
       allow create: if backupWritable() && (hasPanel('menu') && request.resource.data.productId is string
