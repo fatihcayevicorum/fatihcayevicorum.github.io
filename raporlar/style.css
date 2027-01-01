@@ -136,7 +136,7 @@ button,.report-tabs{-webkit-tap-highlight-color:transparent}.report-tabs{display
 .tea-report-card>span,.tea-report-card>strong{display:block;max-width:90%}
 .tea-report-card>span{color:var(--theme-muted);font-size:.62rem}
 .tea-report-card>strong{margin-top:.45rem;font-size:1.25rem;font-weight:800;overflow-wrap:anywhere}
-.tea-report-card.tea-report-primary{border-color:var(--theme-accent);background:var(--theme-accent);color:var(--theme-on-accent,#fff)}
+.tea-report-card.tea-report-primary{border-color:var(--theme-primary);background:var(--theme-primary);color:#fff}
 .tea-report-card.tea-report-primary>span,.tea-report-card.tea-report-primary>i{color:inherit;opacity:.82}
 .tea-report-breakdown,.tea-report-days{padding:.9rem;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface)}
 .tea-report-breakdown-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.7rem}
