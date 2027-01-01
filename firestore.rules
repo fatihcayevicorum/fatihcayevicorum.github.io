@@ -173,7 +173,7 @@ service cloud.firestore {
         && request.resource.data.businessDate is string;
       allow update: if backupWritable() && hasAnyPanel(['tea', 'pos'])
         && request.resource.data == resource.data;
-      allow delete: if backupWritable() && hasAnyPanel(['tea', 'pos']) && false;
+      allow delete: if backupWritable() && hasAnyPanel(['tea', 'pos']);
     }
     match /adminProductPriceHistory/{recordId} {
       allow read: if hasPanel('menu') || isOwner();
