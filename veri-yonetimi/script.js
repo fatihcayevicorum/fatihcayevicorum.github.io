@@ -9,7 +9,7 @@ import{makeBackupZip,openBackupZip}from"../assets/js/backup-package.js?v=683";
 
 const app=getApps().find(x=>x.name==="[DEFAULT]")||initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),functions=getFunctions(app,"europe-west1"),$=id=>document.getElementById(id);
 const BACKUP_PREFIX="system-backups/";
-const apiNames={create:"createFullSystemBackup",packageInfo:"fullSystemBackupPackage",chunk:"readFullSystemBackupChunk",remove:"deleteFullSystemBackup",inspect:"inspectFullSystemBackup",finishUpload:"finishFullSystemBackupUpload",start:"startFullSystemRestore",resume:"continueFullSystemRestore",status:"fullSystemBackupStatus"};
+const apiNames={create:"createFullSystemBackup",packageInfo:"fullSystemBackupPackage",chunk:"readFullSystemBackupChunk",remove:"deleteFullSystemBackup",inspect:"inspectFullSystemBackup",finishUpload:"finishFullSystemBackupUpload",start:"startFullSystemRestore",resume:"continueFullSystemRestore",status:"fullSystemBackupStatus",continueBackup:"continueFullSystemBackup"};
 let busy=false,pendingAction=null,pendingRestore=null,restoreSafetyBackup="",pendingResetJobId="",toastTimer=null;
 
 $("logoutButton").onclick=async()=>{await signOut(auth);location.replace("../yonetici-giris.html")};
