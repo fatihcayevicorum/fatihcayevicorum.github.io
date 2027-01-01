@@ -36,7 +36,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
   const job=snap.data(),deadline=now()+30000;
   try{
    let stage=job.stage||"firestore",rootIndex=Number(job.rootIndex)||0,deletedDocuments=Number(job.deletedDocuments)||0;const rootNames=Array.isArray(job.rootNames)?job.rootNames:[];
-   while(now()<deadline){
+   let steps=0;while(now()<deadline&&steps++<100){
     await assertLock(id);
     if(stage==="firestore"){
      if(rootIndex>=rootNames.length){stage="auth";await writeJob(ref,{stage,rootIndex,heartbeatAtMs:now()});continue}
@@ -57,9 +57,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
      else await writeJob(ref,{stage,deletedFiles:(Number(job.deletedFiles)||0)+Math.min(100,removable.length),heartbeatAtMs:now()});
     }else if(stage==="finish"){
      await unlock(id);
-     await db.doc("adminSavingsSessions/"+ownerUid).delete().catch(()=>{});
-     await control.delete().catch(()=>{});
-     await ref.delete().catch(()=>{});
+     await Promise.allSettled([db.doc("adminSavingsSessions/"+ownerUid).delete(),control.delete(),ref.delete()]);
      return{completed:true,jobId:id,deletedDocuments,ownerPreserved:true};
     }else fail("data-loss","Sıfırlama aşaması geçersiz.");
     job.stage=stage;job.rootIndex=rootIndex;job.deletedDocuments=deletedDocuments;
