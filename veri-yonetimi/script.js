@@ -33,7 +33,7 @@ async function backupApi(action,data={}){
  const call=httpsCallable(functions,apiNames[action],{timeout:action==="status"?30000:540000});
  try{return(await call(data)).data}catch(error){
   if(String(error.code).includes("permission-denied")&&action!=="status"){
-   const allowed=await requireServerSensitiveAccess(httpsCallable(functions,"verifySensitivePin"),{title:"Veri ve Yedekleme",message:"Bu işlem için yönetici PIN’inizi girin."});
+   const allowed=await requireServerSensitiveAccess(httpsCallable(functions,"unlockFullSystemBackup"),{title:"Veri ve Yedekleme",message:"Bu işlem için yönetici PIN’inizi girin."});
    if(!allowed)throw Error("İşlemden vazgeçildi.");return(await call(data)).data;
   }
   throw error;
@@ -107,7 +107,7 @@ async function continueRestore(jobId){
 }
 async function prepareSystemReset(){
  if(busy)return;
- const allowed=await requireServerSensitiveAccess(httpsCallable(functions,"verifySensitivePin"),{title:"Fabrika Sıfırlama",message:"Sıfırlama işlemi için ana yönetici PIN’inizi doğrulayın."});
+ const allowed=await requireServerSensitiveAccess(httpsCallable(functions,"unlockFullSystemBackup"),{title:"Fabrika Sıfırlama",message:"Sıfırlama işlemi için ana yönetici PIN’inizi doğrulayın."});
  if(!allowed)return;
  const continuing=Boolean(pendingResetJobId);
  confirmAction({title:continuing?"Fabrika Sıfırlamaya Devam Et":"Fabrika Sıfırlama Onayı",text:continuing?"Önceden başlatılmış sıfırlama işlemi sürdürülecek. İşlem tamamlanana kadar sistem kilitli kalır.":"Menüler, ürünler, stoklar, faturalar, kasa, birikim, cari hesaplar, satışlar, personel/esnaf hesapları, geçmişler ve site görselleri kalıcı olarak silinecek. Yalnızca ana yönetici hesabı, PIN ve ESP32 firmware dosyaları korunacak. Önce yerel yedek almanız önerilir.",phrase:continuing?"SIFIRLAMAYA DEVAM ET":"SİSTEMİ SIFIRLA",action:runSystemReset});

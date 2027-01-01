@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(payload=>{
     tag:data.tag||type||"fatih-admin-tea",renotify:true,data:{link:data.link||"/taze-dem-paneli/"}
   })
 });
-const VERSION="fatih-cay-evi-r682-tema",STATIC_CACHE=`${VERSION}-static`,RUNTIME_CACHE=`${VERSION}-runtime`;
+const VERSION="fatih-cay-evi-r684-tema",STATIC_CACHE=`${VERSION}-static`,RUNTIME_CACHE=`${VERSION}-runtime`;
 const CORE=[
   "./faturalarim/","./faturalarim/index.html","./faturalarim/script.js?v=672","./faturalarim/style.css?v=672","./faturalarim/ocr-parser.js?v=671","./assets/js/supplier-report.js?v=672",
   "./assets/js/boiler-notification-visuals.js?v=669",
@@ -31,9 +31,9 @@ const CORE=[
   "./akilli-kazan/","./akilli-kazan/index.html","./akilli-kazan/script.js","./assets/js/smart-boiler.js","./assets/js/smart-boiler-plan.js","./assets/js/smart-boiler-live.js","./assets/js/smart-boiler-settings.js","./assets/js/smart-boiler-settings.js?v=663","./assets/css/smart-boiler.css",
   "./assets/js/product-group-summary.js","./assets/css/product-group-summary.css",
   "./assets/js/product-pricing.js","./assets/js/current-account-pricing.js","./assets/js/current-account-pricing-store.js",
-  "./assets/js/sales-mode.js","./assets/js/table-layout.js","./assets/js/theme.js","./assets/js/theme.js?v=682","./assets/js/finance-account-compat.js","./assets/js/finance-real-accounts.js","./assets/js/payment-methods.js","./assets/js/payment-account-routing.js","./assets/css/theme.css","./assets/css/theme.css?v=682",
+  "./assets/js/sales-mode.js","./assets/js/table-layout.js","./assets/js/theme.js","./assets/js/theme.js?v=684","./assets/js/finance-account-compat.js","./assets/js/finance-real-accounts.js","./assets/js/payment-methods.js","./assets/js/payment-account-routing.js","./assets/css/theme.css","./assets/css/theme.css?v=684",
   "./islem-gecmisi/","./islem-gecmisi/index.html","./islem-gecmisi/style.css","./islem-gecmisi/script.js",
-  "./birikim-hesaplari/","./birikim-hesaplari/index.html","./birikim-hesaplari/style.css","./birikim-hesaplari/script.js","./assets/js/savings.js","./isletme-asistani/campaign-cost.js","./assets/js/estimated-cost.js","./menu-yonetimi/cost-groups.js","./assets/js/stock-recipe.js","./assets/js/collection-summary.js",
+  "./isletme-asistani/campaign-cost.js","./assets/js/estimated-cost.js","./menu-yonetimi/cost-groups.js","./assets/js/stock-recipe.js","./assets/js/collection-summary.js",
   "./","./index.html","./offline.html","./assets/images/logo.png","./assets/css/home.css","./assets/css/home-dynamic.css","./assets/css/campaign-enhancements.css","./assets/css/news-campaign-layout.css",
   "./assets/js/home.js","./assets/js/tea-live.js","./assets/js/site-dynamic.js","./assets/js/admin-push.js","./assets/js/customer-push.js","./assets/js/merchant-push.js","./assets/js/admin-notifications.js","./assets/js/notification-sounds.js",
   "./menu.html","./assets/css/menu.css","./assets/js/menu.js","./yonetici-giris.html","./assets/css/yonetici-giris.css","./assets/js/yonetici-giris.js","./esnaf-giris.html","./assets/css/esnaf-giris.css","./assets/js/esnaf-giris.js",
@@ -49,7 +49,7 @@ const CORE=[
   "./kasa-hesap-yonetimi/","./kasa-hesap-yonetimi/index.html","./kasa-hesap-yonetimi/style.css","./kasa-hesap-yonetimi/script.js",
   "./esnaf-paneli/index.html","./esnaf-paneli/style.css","./esnaf-paneli/header-enhancements.css","./esnaf-paneli/order-types.css","./esnaf-paneli/script.js",
   "./esnaf-yonetimi/index.html","./esnaf-yonetimi/style.css","./esnaf-yonetimi/enhancements.css","./esnaf-yonetimi/balance-correction.css","./esnaf-yonetimi/device-reset.css","./esnaf-yonetimi/script.js",
-  "./raporlar/index.html","./raporlar/style.css?v=682","./raporlar/script.js?v=682",
+  "./raporlar/index.html","./raporlar/style.css?v=682","./raporlar/script.js?v=684",
   "./isletme-asistani/","./isletme-asistani/index.html","./isletme-asistani/style.css","./isletme-asistani/script.js",
   "./personel-yonetimi/","./personel-yonetimi/index.html","./personel-yonetimi/style.css","./personel-yonetimi/script.js",
   "./assets/js/backup-package.js","./veri-yonetimi/index.html","./veri-yonetimi/style.css","./veri-yonetimi/script.js",
@@ -110,14 +110,14 @@ self.addEventListener("fetch",event=>{
   if(url.pathname.endsWith("/assets/js/system-confirm.js")&&url.searchParams.get("v")!=="566"){const latest=new URL(url);latest.searchParams.set("v","566");event.respondWith(fetch(latest.href).then(response=>{if(response.ok){const copy=response.clone();caches.open(RUNTIME_CACHE).then(cache=>cache.put(request,copy))}return response}).catch(()=>matchAppCache(request)));return;}
   if(url.pathname.endsWith("/assets/js/pwa.js")&&url.searchParams.get("v")!=="571"){const latest=new URL(url);latest.searchParams.set("v","571");event.respondWith(fetch(latest.href).then(response=>{if(response.ok){const copy=response.clone();caches.open(RUNTIME_CACHE).then(cache=>cache.put(request,copy))}return response}).catch(()=>matchAppCache(request)));return;}
   if(url.pathname.endsWith("/assets/css/theme.css")||url.pathname.endsWith("/assets/js/theme.js")){
-    const latest=new URL(url);latest.searchParams.set("v","682");
+    const latest=new URL(url);latest.searchParams.set("v","684");
     event.respondWith(caches.open(RUNTIME_CACHE).then(async cache=>{
       const cached=await cache.match(latest.href)||await caches.match(latest.href);if(cached)return cached;
       try{const response=await fetch(latest.href,{cache:"reload"});if(response.ok){try{await cache.put(latest.href,response.clone())}catch{}return response}return await matchAppCache(new Request(latest.href))||response}
       catch{return await matchAppCache(new Request(latest.href))||await matchAppCache(request)||Response.error()}
     }));return;
   }
-  if(url.pathname.endsWith("/veri-yonetimi/script.js")&&url.searchParams.get("v")!=="575"){const latest=new URL(url);latest.searchParams.set("v","575");event.respondWith(fetch(latest.href).then(response=>{if(response.ok){const copy=response.clone();caches.open(RUNTIME_CACHE).then(cache=>cache.put(request,copy))}return response}).catch(()=>matchAppCache(request)));return;}
+  if(url.pathname.endsWith("/veri-yonetimi/script.js")&&url.searchParams.get("v")!=="684"){const latest=new URL(url);latest.searchParams.set("v","684");event.respondWith(fetch(latest.href).then(response=>{if(response.ok){const copy=response.clone();caches.open(RUNTIME_CACHE).then(cache=>cache.put(request,copy))}return response}).catch(()=>matchAppCache(request)));return;}
   if(request.mode==="navigate"){event.respondWith(fetch(request).then(response=>{const copy=response.clone();caches.open(RUNTIME_CACHE).then(cache=>cache.put(request,copy));return response}).catch(async()=>await matchAppCache(request)||await caches.match("./offline.html")));return}
   if(/\.(?:js|css)$/.test(url.pathname)){
     event.respondWith(caches.open(RUNTIME_CACHE).then(async cache=>{const cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}).catch(()=>matchAppCache(request)));return;

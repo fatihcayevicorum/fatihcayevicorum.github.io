@@ -22,7 +22,7 @@ test('emulator: maintenance blocks owner, staff, public and Storage writes; inte
 });
 
 test('emulator: real Firestore and Storage backup/restore round trip, including savings and nanosecond timestamps',async()=>{
- await db.doc('adminSecurity/sensitiveAccess').set({updatedAtMs:8,pinHash:'do-not-export',salt:'secret'});await db.doc('adminSavingsSessions/'+ownerUid).set({expiresAtMs:Date.now()+3600000,pinVersion:8});
+ await db.doc('adminSecurity/sensitiveAccess').set({updatedAtMs:8,pinHash:'do-not-export',salt:'secret'});await db.doc('adminBackupControl/authorization').set({expiresAtMs:Date.now()+3600000,pinVersion:8});
  await db.doc('adminSales/emulator-sale').set({amount:42,stamp:new Timestamp(1700000000,123456789),point:new GeoPoint(40.5,34.9),bytes:Buffer.from([0,255]),ref:db.doc('publicMenu/catalog'),literal:{__fatihType:'timestamp',ms:7}});
  for(const [path,data] of Object.entries({'adminPurchaseDrafts/notification-draft':{items:[{id:'stock-1',quantity:3}]},'orphanCollection/missing/children/child':{kept:true},'adminFinanceDays/2026-10-01':{locked:true},'adminOperationHistory/past':{before:{amount:10},after:{amount:42}},'adminSavingsAccounts/gold':{balanceUnits:1000},'adminSavingsLedger/move-asset':{accountId:'gold',side:'asset',direction:'in',amountScaled:1000},'adminSavingsOperations/move':{accountId:'gold'},'adminCashMovements/savings-move':{source:'savings',amountCents:100000}}))await db.doc(path).set(data);
  await bucket.file('site/logo/roundtrip.png').save(Buffer.from('original asset'),{contentType:'image/png',metadata:{metadata:{firebaseStorageDownloadTokens:'preserved-public-token'},cacheControl:'public,max-age=60'}});

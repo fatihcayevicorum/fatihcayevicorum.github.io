@@ -8,7 +8,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
  const protectedPaths=id=>new Set([
   "staffUsers/"+ownerUid,
   "adminSecurity/sensitiveAccess",
-  "adminSavingsSessions/"+ownerUid,
+  "adminBackupControl/authorization",
   "adminBackupControl/state",
   "adminBackupJobs/"+id
  ]);
@@ -57,7 +57,7 @@ function buildSystemReset({db,auth,bucket,ownerUid,HttpsError,access,lock,unlock
      else await writeJob(ref,{stage,deletedFiles:(Number(job.deletedFiles)||0)+Math.min(100,removable.length),heartbeatAtMs:now()});
     }else if(stage==="finish"){
      await unlock(id);
-     await Promise.allSettled([db.doc("adminSavingsSessions/"+ownerUid).delete(),control.delete(),ref.delete()]);
+     await Promise.allSettled([db.doc("adminBackupControl/authorization").delete(),control.delete(),ref.delete()]);
      return{completed:true,jobId:id,deletedDocuments,ownerPreserved:true};
     }else fail("data-loss","Sıfırlama aşaması geçersiz.");
     job.stage=stage;job.rootIndex=rootIndex;job.deletedDocuments=deletedDocuments;

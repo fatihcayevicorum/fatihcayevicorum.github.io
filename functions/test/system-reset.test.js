@@ -6,7 +6,7 @@ function setup(){
  const data=new Map([
   ['staffUsers/owner',{role:'owner'}],['staffUsers/staff-1',{role:'staff'}],
   ['adminSecurity/sensitiveAccess',{pinHash:'KEEP'}],['adminSecurity/other',{value:1}],
-  ['adminSavingsSessions/owner',{expiresAtMs:999999}],['adminSales/sale-1',{amount:10}],
+  ['adminBackupControl/authorization',{expiresAtMs:999999}],['adminSales/sale-1',{amount:10}],
   ['adminSales/orphan/children/line-1',{amount:20}],['adminBackupJobs/old-job',{status:'completed'}]
  ]);
  const jobs=new Map(),users=new Map([['owner',{uid:'owner'}],['staff-1',{uid:'staff-1'}],['merchant-1',{uid:'merchant-1'}]]);

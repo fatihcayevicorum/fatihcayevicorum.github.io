@@ -50,10 +50,10 @@ async function verifySensitivePinValue(uid,value){
   if(!uid)throw new HttpsError("unauthenticated","Oturum açmanız gerekiyor.");const pin=cleanPin(value),ref=db.doc("adminSecurity/sensitiveAccess"),snap=await ref.get();if(!snap.exists)throw new HttpsError("failed-precondition","Yönetici PIN'i henüz oluşturulmadı.");
   const data=snap.data(),attemptRef=db.doc(`sensitivePinAttempts/${uid}`),attemptSnap=await attemptRef.get(),attempt=attemptSnap.data()||{},now=Date.now();if(Number(attempt.lockedUntilMs)>now)throw new HttpsError("resource-exhausted","Geçici olarak kilitlendi.");
   if(!safeHashEqual(pinHash(pin,data.salt||""),data.pinHash||"")){const count=Number(attempt.count)||0,next=count+1,lockedUntilMs=next>=5?now+5*60*1000:0;await attemptRef.set({count:next>=5?0:next,lockedUntilMs,updatedAt:FieldValue.serverTimestamp()},{merge:true});throw new HttpsError(lockedUntilMs?"resource-exhausted":"permission-denied","PIN yanlış.")}
-  await attemptRef.delete().catch(()=>{});return{verified:true,validForSeconds:600};
+  await attemptRef.delete().catch(()=>{});return{verified:true,validForSeconds:600,pinVersion:data.updatedAtMs||0};
 }
 exports.verifySensitivePin=onCall({region:"europe-west1",cors:true},async request=>{
-  return verifySensitivePinValue(request.auth?.uid,request.data?.pin);
+  const result=await verifySensitivePinValue(request.auth?.uid,request.data?.pin);return{verified:result.verified,validForSeconds:result.validForSeconds};
 });
 
 exports.createStaffUser=onCall({region:"europe-west1",cors:true},async request=>{
@@ -585,23 +585,13 @@ exports.syncRecipeMenuOnWrite=onDocumentWritten({document:"publicMenu/catalog",r
  if(recipes(before)!==recipes(after))await syncPublicMenuStockAvailability();
 });
 
-// R419 candidate: private savings APIs, server-side PIN grant, atomic ledger and cached market rates.
-const savingsHandlers=require("./savings").buildSavings({db,FieldValue,HttpsError,ownerUid:OWNER_UID,pinHash,safeHashEqual});
-const{updateSavingsRates}=require("./savings-rates");
-exports.unlockSavings=firebaseOnCall({region:"europe-west1",cors:true},savingsHandlers.unlock);
-exports.readSavings=onCall({region:"europe-west1",cors:true},savingsHandlers.read);
-exports.manageSavingsAccount=onCall({region:"europe-west1",cors:true},savingsHandlers.account);
-exports.saveSavingsMovement=onCall({region:"europe-west1",cors:true,timeoutSeconds:120},savingsHandlers.movement);
-exports.lockSavings=onCall({region:"europe-west1",cors:true},savingsHandlers.lockSession);
-exports.savingsStatus=onCall({region:"europe-west1",cors:true},savingsHandlers.status);
-exports.refreshSavingsRates=onCall({region:"europe-west1",cors:true,timeoutSeconds:30},async request=>{requireOwner(request);return updateSavingsRates({db,FieldValue})});
-exports.updateSavingsRates=onSchedule({region:"europe-west1",schedule:"every 5 minutes",timeZone:"Europe/Istanbul",timeoutSeconds:30,retryCount:1},async()=>updateSavingsRates({db,FieldValue}));
+// R684: Savings APIs retired; historical collections/cash projections and source retained.
 
 // R428: append-only history; business records and balances are never changed here.
 const {onDocumentWrittenWithAuthContext:firebaseOnDocumentWrittenWithAuthContext}=require("firebase-functions/v2/firestore");
 const operationHistory=require("./operation-history").buildHistory({db,FieldValue,HttpsError,ownerUid:OWNER_UID,pinHash,safeHashEqual});
 const onDocumentWrittenWithAuthContext=(options,handler)=>firebaseOnDocumentWrittenWithAuthContext(options,systemBackup.guard(handler,'background'));
-exports.captureOperationHistory=onDocumentWrittenWithAuthContext({document:"{source}/{recordId}",region:"europe-west1",retry:true},operationHistory.capture);
+// Cloud capture disabled by owner on 2027-01-02; keep source for local history work. No deployed trigger.
 exports.unlockOperationHistory=onCall({region:"europe-west1",cors:true},operationHistory.unlock);
 exports.lockOperationHistory=onCall({region:"europe-west1",cors:true},operationHistory.lock);
 exports.operationHistoryStatus=onCall({region:"europe-west1",cors:true},operationHistory.status);
@@ -609,6 +599,7 @@ exports.readOperationHistory=onCall({region:"europe-west1",cors:true},operationH
 
 // Backup endpoints bypass only the maintenance writer gate, never owner/PIN access.
 const multipartBackup=require('./system-backup-parts').buildMultipartBackup({db,bucket:getStorage().bucket(),auth:getAuth(),Timestamp,GeoPoint,FieldValue,HttpsError,ownerUid:OWNER_UID,projectId:process.env.GCLOUD_PROJECT||db.projectId},systemBackup);
+exports.unlockFullSystemBackup=firebaseOnCall({region:"europe-west1",cors:true},require("./backup-pin").buildBackupPinGrant({db,HttpsError,ownerUid:OWNER_UID,verifyPin:verifySensitivePinValue}));
 const backupOptions={region:'europe-west1',cors:true,memory:'1GiB',timeoutSeconds:540,concurrency:1};
 const backupDataOptions={...backupOptions,memory:'2GiB'};
 exports.createFullSystemBackup=firebaseOnCall(backupDataOptions,multipartBackup.create);
