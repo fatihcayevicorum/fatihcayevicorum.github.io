@@ -1,0 +1,60 @@
+name: R683 failed Functions recovery
+on:
+  push:
+    branches:
+      - recovery/r683-functions-821
+    paths:
+      - .github/workflows/r683-functions-recovery.yml
+permissions:
+  contents: read
+concurrency:
+  group: r683-failed-functions-recovery
+  cancel-in-progress: false
+jobs:
+  deploy_failed_functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ead2c3f66fb1528dd68ceb95137addddfeda3fd1
+      - name: Verify main remains R683
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "ead2c3f66fb1528dd68ceb95137addddfeda3fd1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Functions dependencies
+        working-directory: functions
+        run: npm ci
+      - name: Deploy only failed functions in serial groups
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/r683-firebase-service-account.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset FIREBASE_SERVICE_ACCOUNT
+          batches=(
+            'functions:inspectFullSystemBackup,functions:startFullSystemRestore,functions:startSystemReset'
+            'functions:addReminderStockToPurchaseOrder,functions:checkAdminBusinessReminders,functions:cleanupDisabledAdminReminderNotificationsOnWrite'
+            'functions:clearLoginDevices,functions:completeOwnStaffPasswordChange,functions:configureBoilerDevice'
+            'functions:correctAkbankLoanPaymentR349,functions:createStaffUser,functions:deleteMerchantUser'
+            'functions:disableCustomerPushDevice,functions:downloadBoilerFirmware,functions:emailReportSend'
+            'functions:lockOperationHistory,functions:manageSavingsAccount,functions:publishBoilerFirmware'
+            'functions:queueFinanceDailyEmail,functions:readSavings,functions:receiveBoilerTemperature'
+            'functions:registerCustomerPushDevice,functions:registerLoginDevice,functions:resetPersonnelDailyAccess'
+            'functions:retryFinanceDailyEmails,functions:runBoilerWeeklySchedule,functions:savingsStatus'
+            'functions:sendMerchantBroadcastRequest,functions:setBoilerCalibration,functions:setBoilerNotificationPreferences'
+            'functions:setBoilerPower,functions:setSensitivePin,functions:submitOwnStaffProfileChange'
+            'functions:syncPublicMenuStockOnWrite,functions:syncPublicMenuStockSchedule,functions:updateStaffUser'
+          )
+          for batch in "${batches[@]}"; do
+            test "$(git ls-remote origin refs/heads/main | cut -f1)" = "ead2c3f66fb1528dd68ceb95137addddfeda3fd1"
+            echo "Deploying failed group: $batch"
+            npx --yes firebase-tools deploy --only "$batch" --project fatihcayevi --non-interactive
+            echo "RECOVERY_SUCCESS: $batch"
+            sleep 70
+          done
