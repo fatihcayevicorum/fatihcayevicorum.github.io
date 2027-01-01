@@ -101,3 +101,10 @@ dialog p{color:var(--muted);font-size:.78rem}
 #backupJobPanel [hidden]{display:none!important}
 #backupJobText{overflow-wrap:anywhere}
 @media(max-width:620px){#backupJobPanel .section-heading{align-items:flex-start;flex-wrap:wrap}#backupJobPanel .backup-actions button{flex:1 1 100%;min-width:0}}
+
+/* R683 — factory reset warning follows the active system theme. */
+.reset-warning{display:flex;align-items:flex-start;gap:10px;margin:16px 0;padding:13px 15px;border:1px solid var(--theme-border,#eadfce);border-radius:14px;background:var(--theme-surface-2,#fff7ef);color:var(--theme-text,#302725);font-size:.72rem;line-height:1.55}
+.reset-warning i{margin-top:2px;color:#b32630}
+#factoryResetPanel>button{min-height:44px}
+#resetProgress{margin-top:14px}
+#resetProgress span{overflow-wrap:anywhere}
