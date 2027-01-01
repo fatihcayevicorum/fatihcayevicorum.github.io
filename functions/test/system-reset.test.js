@@ -21,7 +21,7 @@ function setup(){
  const assertLock=async id=>{if(!active||jobId!==id)throw new HttpsError('failed-precondition','no lock');};
  const writeJob=async(r,value)=>{data.set(r.path,{...(data.get(r.path)||{}),...value});};
  const access=async request=>{if(request.auth?.uid!=='owner')throw new HttpsError('permission-denied','owner only');};
- const api=buildSystemReset({db,auth,bucket,ownerUid:'owner',HttpsError,access,lock,unlock,assertLock,writeJob,now:()=>1700000000000});
+ let clock=1700000000000;const api=buildSystemReset({db,auth,bucket,ownerUid:'owner',HttpsError,access,lock,unlock,assertLock,writeJob,now:()=>clock+=1000});
  const call=(name,request={},uid='owner')=>api[name]({auth:uid?{uid}:null,data:request});
  return{data,users,files,call};
 }
