@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(payload=>{
     tag:data.tag||type||"fatih-admin-tea",renotify:true,data:{link:data.link||"/taze-dem-paneli/"}
   })
 });
-const VERSION="fatih-cay-evi-r677-tema",STATIC_CACHE=`${VERSION}-static`,RUNTIME_CACHE=`${VERSION}-runtime`;
+const VERSION="fatih-cay-evi-r682-taze-dem",STATIC_CACHE=`${VERSION}-static`,RUNTIME_CACHE=`${VERSION}-runtime`;
 const CORE=[
   "./faturalarim/","./faturalarim/index.html","./faturalarim/script.js?v=672","./faturalarim/style.css?v=672","./faturalarim/ocr-parser.js?v=671","./assets/js/supplier-report.js?v=672",
   "./assets/js/boiler-notification-visuals.js?v=669",
@@ -49,7 +49,7 @@ const CORE=[
   "./kasa-hesap-yonetimi/","./kasa-hesap-yonetimi/index.html","./kasa-hesap-yonetimi/style.css","./kasa-hesap-yonetimi/script.js",
   "./esnaf-paneli/index.html","./esnaf-paneli/style.css","./esnaf-paneli/header-enhancements.css","./esnaf-paneli/order-types.css","./esnaf-paneli/script.js",
   "./esnaf-yonetimi/index.html","./esnaf-yonetimi/style.css","./esnaf-yonetimi/enhancements.css","./esnaf-yonetimi/balance-correction.css","./esnaf-yonetimi/device-reset.css","./esnaf-yonetimi/script.js",
-  "./raporlar/index.html","./raporlar/style.css","./raporlar/script.js",
+  "./raporlar/index.html","./raporlar/style.css?v=682","./raporlar/script.js?v=682",
   "./isletme-asistani/","./isletme-asistani/index.html","./isletme-asistani/style.css","./isletme-asistani/script.js",
   "./personel-yonetimi/","./personel-yonetimi/index.html","./personel-yonetimi/style.css","./personel-yonetimi/script.js",
   "./assets/js/backup-package.js","./veri-yonetimi/index.html","./veri-yonetimi/style.css","./veri-yonetimi/script.js",
