@@ -703,3 +703,8 @@ exports.refreshAndroidWidgetOnBoilerState=onDocumentUpdated({document:'adminBoil
 
 // R671 — Owner-only transactional invoices and supplier payments.
 exports.manageInvoices=onCall({region:"europe-west1",cors:true},require("./invoices").buildInvoices({db,FieldValue,HttpsError,requireOwner}).handler);
+
+// R683: double-confirmed factory reset; only the primary owner and PIN survive.
+const systemReset=require('./system-reset').buildSystemReset({db,auth:getAuth(),bucket:getStorage().bucket(),ownerUid:OWNER_UID,HttpsError,verifyPin:verifySensitivePinValue,...systemBackup.internals});
+exports.startSystemReset=require('firebase-functions/v2/https').onCall({region:'europe-west1',cors:true,timeoutSeconds:60},systemReset.start);
+exports.continueSystemReset=require('firebase-functions/v2/https').onCall({region:'europe-west1',cors:true,memory:'1GiB',timeoutSeconds:120},systemReset.resume);
