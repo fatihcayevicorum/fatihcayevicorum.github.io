@@ -30,6 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Deploy Firestore and Storage Rules before Hosting
+        if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:')) }}
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
         run: |
@@ -68,6 +69,58 @@ jobs:
               encoding="utf-8",
           )
           PY
+      - name: Install Functions dependencies (R684)
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        working-directory: functions
+        run: npm ci
+      - name: Deploy R684 backup functions 1/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:unlockFullSystemBackup,functions:createFullSystemBackup,functions:inspectFullSystemBackup --project fatihcayevi --non-interactive
+      - name: Deploy R684 backup functions 2/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:readFullSystemBackupChunk,functions:listFullSystemBackups,functions:deleteFullSystemBackup --project fatihcayevi --non-interactive
+      - name: Deploy R684 backup functions 3/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:fullSystemBackupStatus,functions:startFullSystemRestore,functions:continueFullSystemRestore --project fatihcayevi --non-interactive
+      - name: Deploy R684 backup functions 4/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:releaseFullSystemBackup,functions:rollbackFullSystemRestore,functions:continueFullSystemBackup --project fatihcayevi --non-interactive
+      - name: Deploy R684 backup functions 5/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:fullSystemBackupPackage,functions:finishFullSystemBackupUpload,functions:startSystemReset --project fatihcayevi --non-interactive
+      - name: Deploy R684 backup functions 6/6
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npx --yes firebase-tools deploy --only functions:continueSystemReset --project fatihcayevi --non-interactive
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -75,12 +128,45 @@ jobs:
           channelId: live
           projectId: fatihcayevi
       - name: Install Functions dependencies
+        if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:')) }}
         working-directory: functions
         run: npm ci
       - name: Deploy Firebase Functions
+        if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:')) }}
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json" npx --yes firebase-tools functions:delete cleanDisabledAdminBusinessReminders --region europe-west1 --project fatihcayevi --force || true
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json" npx --yes firebase-tools deploy --only functions --project fatihcayevi --non-interactive --force
+      - name: Retire R684 savings functions after Hosting succeeds
+        if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'R684 release:') }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FATIHCAYEVI }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          python3 - <<'PY'
+          import json, subprocess
+          base = ["npx", "--yes", "firebase-tools"]
+          project = ["--project", "fatihcayevi"]
+          retired = {"unlockSavings","readSavings","manageSavingsAccount","saveSavingsMovement","lockSavings","savingsStatus","refreshSavingsRates","updateSavingsRates"}
+          required = {"unlockFullSystemBackup","createFullSystemBackup","inspectFullSystemBackup","readFullSystemBackupChunk","listFullSystemBackups","deleteFullSystemBackup","fullSystemBackupStatus","startFullSystemRestore","continueFullSystemRestore","releaseFullSystemBackup","rollbackFullSystemRestore","continueFullSystemBackup","fullSystemBackupPackage","finishFullSystemBackupUpload","startSystemReset","continueSystemReset","widgetTea","receiveBoilerTemperature","readOperationHistory"}
+          def deployed():
+              payload = json.loads(subprocess.check_output(base + ["functions:list", "--json"] + project, text=True))
+              if payload.get("status") != "success" or not isinstance(payload.get("result"), list):
+                  raise SystemExit("Could not verify deployed functions")
+              return {(f["region"], f["id"]): f.get("codebase") or "default" for f in payload["result"]}
+          before = deployed()
+          live_ids = {name for region, name in before if region == "europe-west1"}
+          if not required.issubset(live_ids) or "captureOperationHistory" in live_ids:
+              raise SystemExit("Pre-retirement verification failed")
+          retiring = {key: value for key, value in before.items() if key[0] == "europe-west1" and key[1] in retired}
+          if retiring:
+              filters = [codebase + ":" + name for (_, name), codebase in sorted(retiring.items())]
+              subprocess.run(base + ["functions:delete", *filters, "--region", "europe-west1", "--force"] + project, check=True)
+          after = deployed()
+          if set(after).intersection(retiring) or not (set(before) - set(retiring)).issubset(after):
+              raise SystemExit("R684 functions verification failed")
+          print("Verified targeted backup deployment, retirement, and preservation of unrelated functions.")
+          PY
